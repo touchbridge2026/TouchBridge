@@ -307,9 +307,10 @@ python -m unittest discover -s tests -v
 If you find TouchBridge useful, please cite:
 
 ```bibtex
-@article{touchbridge2026,
+@article{zhang2026touchbridge,
   title   = {TouchBridge: Tactile-Conditioned Human-to-Robot Transfer for Dexterous Manipulation},
-  author  = {Anonymous Authors},
+  author  = {Zhang, Haozhe and Zhang, Gu and Zou, Zirui and Chen, Yuzheng and Wu, Jinlong and
+             Hu, Zixuan and Zhang, Jianke and Hu, Yucheng and Yuan, Zhecheng and Xu, Huazhe},
   journal = {arXiv preprint arXiv:2610.40349},
   year    = {2026}
 }
