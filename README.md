@@ -36,6 +36,7 @@ Robot-domain Zarr + MP4 + diagnostics
 - [Run on your own data](#run-on-your-own-data)
 - [Outputs](#outputs)
 - [Documentation](#documentation)
+- [Citation](#citation)
 
 ## Quick start: light-bulb demo
 
@@ -299,4 +300,17 @@ Run the tests:
 
 ```bash
 python -m unittest discover -s tests -v
+```
+
+## Citation
+
+If you find TouchBridge useful, please cite:
+
+```bibtex
+@article{touchbridge2026,
+  title   = {TouchBridge: Tactile-Conditioned Human-to-Robot Transfer for Dexterous Manipulation},
+  author  = {Anonymous Authors},
+  journal = {arXiv preprint arXiv:2610.40349},
+  year    = {2026}
+}
 ```
