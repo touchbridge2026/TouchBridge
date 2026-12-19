@@ -1173,7 +1173,7 @@ def main():
     parser.add_argument(
         '--rotation-file',
         default=None,
-        help='触觉旋转矩阵文件（默认 utils/S2015-Elite+Rotation+Matrix.h）'
+        help='触觉旋转矩阵文件（默认 assets/tactile/S2015-Elite+Rotation+Matrix.h）'
     )
     parser.add_argument(
         '--sensor-points-file',
