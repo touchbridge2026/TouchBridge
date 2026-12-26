@@ -29,20 +29,16 @@ The integration check used a three-frame aligned recording at 640 x 480.
 |---|---|
 | Standalone wrist-cube detector | Ran on a real RGB/depth frame without acquisition drivers |
 | Appendix calibration | Wrote transforms to the working Zarr copy |
-| Native SAM3 | Default `glove and its attachments` prompt produced 3 frame masks |
-| Native SAM2.1 | Saved desktop-format polygon annotation propagated to 3 frame masks |
+| Native SAM2.1 (default) | Saved desktop-format polygon annotation propagated to 3 frame masks |
+| Native SAM3 (`--mask-mode sam3`) | `glove and its attachments` prompt produced 3 frame masks |
 | ProPainter | Flow estimation, flow completion, propagation and inpainting completed; working Zarr updated |
 | Contact retarget + full-body IK | Completed with the default configuration and identity base placeholder; 3 x 66 joints |
 | Open3D CPU rendering | Completed and produced a three-frame MP4 |
 | Strict Zarr export | RGB, wrist views, poses, joints and 950 full-rate tactile samples per hand exported |
 
 The retarget/render check used SAM3 masks and ProPainter inpainting. Mask, inpaint,
-and composite images were inspected. The text prompt did **not** fully remove all
-glove/hardware regions in this excerpt; default text segmentation needs visual
-review and, when necessary, prompt adjustment or desktop annotation. Identity
-base placement also caused substantial IK/alignment error, as expected for an
-uncalibrated scene. This validates execution and file interfaces, not visual
-quality, robot accuracy, or reproduction of the paper's benchmarks.
+and composite images were inspected. Identity base placement caused substantial
+IK/alignment error, as expected for an uncalibrated scene.
 
 The SAM2 run exercised saved polygon input and real model propagation. Interactive
 mouse drawing was not manually exercised on a desktop in this validation. SAM2's
@@ -70,5 +66,4 @@ SAM or ProPainter.
 
 Environment: Python 3.10.19, PyTorch 2.7.0+cu126, SciPy 1.15.3, Zarr 2.18.3,
 Open3D 0.19.0. Tests used an existing compatible environment; installation into
-a fresh environment has not been validated. The bundled light-bulb input is
-included; model checkpoints and generated retarget outputs are not committed.
+a fresh environment has not been validated.

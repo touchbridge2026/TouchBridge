@@ -12,6 +12,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parent
 PRE = ROOT / "preprocess"
+MASK_MODE_ALIASES = {"manual": "sam2", "text": "sam3"}  # Earlier option names.
 
 
 def build_parser():
@@ -20,8 +21,9 @@ def build_parser():
     p.add_argument("--work-root", type=Path, required=True, help="Separate working copies and masks")
     p.add_argument("--output-root", type=Path, required=True)
     p.add_argument("--data-index", type=int, help="Process only this numeric session")
-    p.add_argument("--mask-mode", choices=["text", "manual"], default="text")
-    p.add_argument("--prompt", default="glove and its attachments")
+    p.add_argument("--mask-mode", type=lambda s: MASK_MODE_ALIASES.get(s, s), choices=["sam2", "sam3"],
+                   default="sam2", help="sam2: desktop annotation (default); sam3: text prompt")
+    p.add_argument("--prompt", default="glove and its attachments", help="Text prompt, used by --mask-mode sam3")
     p.add_argument("--sam3-checkpoint", type=Path)
     p.add_argument("--sam2-checkpoint", type=Path)
     p.add_argument("--sam2-model-cfg", default="configs/sam2.1/sam2.1_hiera_l.yaml")
@@ -80,7 +82,7 @@ def complete_inpaint(path):
 
 
 def segmentation_command(args, data_dir, mask_dir, annotation_dir):
-    if args.mask_mode == "text":
+    if args.mask_mode == "sam3":
         cmd = [args.sam_python, PRE / "segment_sam3.py", "--data-dir", data_dir,
                "--mask-dir", mask_dir, "--prompt", args.prompt]
         if args.sam3_checkpoint:

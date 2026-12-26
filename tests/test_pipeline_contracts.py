@@ -110,13 +110,17 @@ class PipelineContracts(unittest.TestCase):
             self.assertEqual(getattr(o, name), value, name)
 
     def test_mask_modes_and_base_configuration_reach_subcommands(self):
-        args = build_parser().parse_args(["--data-root", "/input", "--work-root", "/work",
-                                         "--output-root", "/output", "--base-in-tag", "/custom/base.json"])
+        base = ["--data-root", "/input", "--work-root", "/work",
+                "--output-root", "/output", "--base-in-tag", "/custom/base.json"]
+        for mode in ["sam3", "text"]:
+            args = build_parser().parse_args(base + ["--mask-mode", mode])
+            cmd = list(map(str, segmentation_command(args, Path("data"), Path("masks"), Path("ann"))))
+            self.assertIn("glove and its attachments", cmd)
+            self.assertTrue(any(s.endswith("segment_sam3.py") for s in cmd))
+        self.assertEqual(build_parser().parse_args(base + ["--mask-mode", "manual"]).mask_mode, "sam2")
+        args = build_parser().parse_args(base + ["--sam-no-interactive"])  # SAM2 is the default.
         cmd = list(map(str, segmentation_command(args, Path("data"), Path("masks"), Path("ann"))))
-        self.assertIn("glove and its attachments", cmd)
-        self.assertTrue(any(s.endswith("segment_sam3.py") for s in cmd))
-        args.mask_mode = "manual"; args.sam_no_interactive = True
-        cmd = list(map(str, segmentation_command(args, Path("data"), Path("masks"), Path("ann"))))
+        self.assertTrue(any(s.endswith("glove_mask_sam2_video.py") for s in cmd))
         self.assertIn("--no-interactive", cmd)
         self.assertNotIn("--prompt", cmd)
         cmd = list(map(str, retarget_command(args, Path("data"))))

@@ -98,9 +98,10 @@ Replace the identity placeholder with a measured base pose in the stationary
 scene-tag frame. Optical-view mounting calibration and full-robot kinematics are
 configured separately; adapt them when changing robots or camera mounts.
 
-Segmentation supports SAM3 text prompts and SAM2 desktop annotations. The paper
-describes the SAM2 workflow. Desktop polygons become SAM2 mask prompts, and point
-coordinates are normalized from image pixels before model inference.
+Segmentation uses SAM2 with desktop annotations by default, as described in the
+paper. SAM3 text prompts are available with `--mask-mode sam3`. Desktop polygons
+become SAM2 mask prompts, and point coordinates are normalized from image pixels
+before model inference.
 
 The renderer composites robot meshes onto ProPainter RGB. Original depth is used
 for occlusion only outside `inpaint_mask`, because depth inside the mask belongs

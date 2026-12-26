@@ -13,7 +13,7 @@ robot-domain training data for a MOZ whole-body robot with two Wuji hands.
 Human RGB-D + glove tactile data
    │
    ├─ 1. Preprocess    AprilTag detection, time alignment, sensor calibration
-   ├─ 2. Mask          SAM3 text prompt  or  SAM2 desktop annotation
+   ├─ 2. Mask          SAM2 desktop annotation (default)  or  SAM3 text prompt
    ├─ 3. Inpaint       ProPainter removes the human hands and gloves
    ├─ 4. Retarget      Tactile-conditioned fingertip and contact retargeting
    ├─ 5. Whole-body IK 66-joint robot placed in the scene-tag frame  (*)
@@ -123,8 +123,8 @@ sources.
 
 | Model | Used for | Download | Save to |
 |---|---|---|---|
-| SAM2.1 Hiera Large | Manual masks | [sam2.1_hiera_large.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt) | `.third_party/sam2/checkpoints/` |
-| SAM3 | Text masks | [facebook/sam3](https://huggingface.co/facebook/sam3) (requires access approval) | `.third_party/sam3/checkpoints/` |
+| SAM2.1 Hiera Large | Masks (default) | [sam2.1_hiera_large.pt](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt) | `.third_party/sam2/checkpoints/` |
+| SAM3 | Masks with `--mask-mode sam3` (optional) | [facebook/sam3](https://huggingface.co/facebook/sam3) (requires access approval) | `.third_party/sam3/checkpoints/` |
 | ProPainter | Inpainting | [ProPainter.pth](https://github.com/sczhou/ProPainter/releases/download/v0.1.0/ProPainter.pth) | `.third_party/ProPainter/weights/` |
 | RAFT | Inpainting | [raft-things.pth](https://github.com/sczhou/ProPainter/releases/download/v0.1.0/raft-things.pth) | `.third_party/ProPainter/weights/` |
 | Flow completion | Inpainting | [recurrent_flow_completion.pth](https://github.com/sczhou/ProPainter/releases/download/v0.1.0/recurrent_flow_completion.pth) | `.third_party/ProPainter/weights/` |
@@ -139,7 +139,7 @@ mkdir -p .third_party/sam2/checkpoints
 curl -L --fail -o .third_party/sam2/checkpoints/sam2.1_hiera_large.pt \
   https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_large.pt
 
-# SAM3: first accept the conditions on the model page, then:
+# SAM3 (optional): first accept the conditions on the model page, then:
 hf auth login
 hf download facebook/sam3 sam3.pt --local-dir .third_party/sam3/checkpoints
 
@@ -203,17 +203,14 @@ python run_human_to_robot.py \
 - `--data-root` contains `raw_data_N/*.zarr` (raw) or `data_N/*.zarr` (aligned) folders.
   It is only read. Working copies are written to `--work-root`.
 - The three folders must be separate. One folder cannot be inside another.
-- Masks use SAM3 with the prompt `glove and its attachments` by default.
-  To change the prompt, use `--prompt "..."`.
-
-**Check the masks before using the outputs.** The text prompt can miss parts of the
-glove or its hardware. If it does, change the prompt or use manual annotation. Then
-rerun with `--sam-overwrite --overwrite-retarget`.
+- Masks use SAM2 by default, as in the paper. An annotation window opens before
+  segmentation. To use SAM3 text prompts instead, pass `--mask-mode sam3`.
+- To redo the masks, rerun with `--sam-overwrite --overwrite-retarget`.
 
 <details>
-<summary>Manual masks with SAM2 (<code>--mask-mode manual</code>)</summary>
+<summary>SAM2 annotation (default, <code>--mask-mode sam2</code>)</summary>
 
-This mode needs a desktop session with Python Tk. Draw the gloves and all
+Annotation needs a desktop session with Python Tk. Draw the gloves and all
 hardware that should be removed.
 
 | Key / action | Effect |
@@ -230,6 +227,23 @@ hardware that should be removed.
 Annotations are saved in `work-root/sam2_annotations_N/`. To reuse them on a GPU
 machine without a display, pass `--sam-no-interactive`. The standalone tool is
 `preprocess/glove_mask_sam2_video.py`.
+
+</details>
+
+<details>
+<summary>SAM3 text prompt (<code>--mask-mode sam3</code>)</summary>
+
+This mode needs no annotation and no display. The default prompt is
+`glove and its attachments`. To change it, use `--prompt "..."`:
+
+```bash
+python run_human_to_robot.py \
+  --data-root   /datasets/session \
+  --work-root   /datasets/touchbridge_work \
+  --output-root /datasets/touchbridge_robot \
+  --base-in-tag configs/base_in_scene_tag.json \
+  --mask-mode sam3 --prompt "glove and its attachments"
+```
 
 </details>
 
